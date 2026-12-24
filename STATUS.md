@@ -8,8 +8,8 @@ _Last updated: 2026-12-24_
 
 | | API | Web |
 |---|---|---|
-| Tests | 88 passing (`php artisan test`) | 15 passing (`npm test`) |
-| Submodule commit | `7f62e25` | `4f8c80c` |
+| Tests | 95 passing (`php artisan test`) | 20 passing (`npm test`) |
+| Submodule commit | `41ec2c7` | `12d58c8` |
 
 Design screens live in `design/bss-canvas/`. The prefixes are: `Mc` mobile customer, `Ms` mobile seller, `Wc` web customer, `Ws` web seller, `Wa` web admin.
 
@@ -36,6 +36,15 @@ Design screens live in `design/bss-canvas/`. The prefixes are: `Mc` mobile custo
 - [x] **Web:** cart, checkout, Paystack callback, orders list, order tracking
 - [x] **Web:** seller dashboard shell, seller orders list and order detail
 
+### Seller listings
+- [x] **API:** seller inventory filters by status and title search, with tab counts in `meta.status_counts`; fetch one listing; delete a photo; at most 8 photos per listing
+- [x] **API:** IMEI accepted on create and edit, stored encrypted with a hash for duplicate checks, never returned (`has_imei` only)
+- [x] **API:** changing stock moves a published listing between live and out of stock
+- [x] **API:** `/me` includes the seller's `commission_rate_bps` for the payout preview
+- [x] **Web:** Inventory page `/sell/inventory` with tabs, search, pagination, and publish/delete for drafts (`WsInventory`, `MsStock`)
+- [x] **Web:** New and edit listing form `/sell/listings/new`, `/sell/listings/:id/edit`: model search, variant chips, condition, battery, IMEI, photos, description, price, stock, warranty, swap, live preview and payout breakdown (`WsNewListing`, `MsNew1`–`MsNew4`)
+- [x] **Web:** `api()` helper sends `FormData` for file uploads
+
 ### Deploy
 - [x] Nginx, Supervisor worker and deploy script for the VPS
 - [x] Production builds point at `https://api.buysellswap.online/api`
@@ -47,8 +56,14 @@ Design screens live in `design/bss-canvas/`. The prefixes are: `Mc` mobile custo
 ### Blocks going live
 - [ ] **Deploy:** `deploy/deploy.sh` must run `git submodule update --init --recursive` after `git pull`. Without it, deploys don't pick up new api or web code.
 - [ ] **API:** connect a real SMS provider for phone codes (Termii, Africa's Talking…). `OtpService::send` only logs the code today.
-- [ ] **Web:** seller Inventory page (`WsInventory`, `MsStock`)
-- [ ] **Web:** seller New listing flow with image upload (`WsNewListing`, `MsNew1`–`MsNew4`)
+- [ ] **Deploy:** make sure `php artisan storage:link` has been run on the VPS, or listing photos won't load. `deploy.sh` doesn't do it.
+
+### Seller listings: follow-ups
+- [ ] **API + Web:** remove or unpublish a live listing. Only drafts can be deleted; the API error already tells sellers to "remove" live ones.
+- [ ] **API:** device check for used devices before they go live (`pending_review`, `verification_status`). Publishing sets them live straight away today.
+- [ ] **API + Web:** "Request a model" when a seller can't find theirs in the catalogue (the form only mentions it)
+- [ ] **API:** check IMEI against a blacklist service and flag duplicates via `imei_hash`
+- [ ] **Web:** reorder photos and tag each one (front, back, IMEI screen…; `listing_images.kind`)
 
 ### Phase 3: money
 - [ ] **API:** settlements and seller payouts when a held payment is released (`settlements`, `settlement_lines`, e.g. Paystack transfers)
